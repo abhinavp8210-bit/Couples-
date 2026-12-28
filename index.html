@@ -1,1 +1,403 @@
-4
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090613">
+<title>ETERNAL — A Love Story Beyond Time</title>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#ff70b7;--gold:#ffd99a;--bg:#090613}
+body{background:var(--bg);color:#fff;font-family:Georgia,serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#52205a55,transparent 45%),radial-gradient(ellipse at 85% 80%,#a52c6340,transparent 45%);z-index:-1}
+header{text-align:center;padding:30px 15px 22px}
+.logo{font-size:clamp(30px,8vw,53px);letter-spacing:9px;color:#ffe0ed;text-shadow:0 0 25px #ff5eaa}
+.sub{color:#e9b8d3;letter-spacing:4px;font-size:10px;margin-top:10px}
+main{width:min(940px,94%);margin:auto;padding-bottom:50px}
+.panel{background:#ffffff0b;border:1px solid #ffffff20;border-radius:20px;padding:19px;margin:14px 0;backdrop-filter:blur(12px);box-shadow:0 10px 40px #0005}
+h2{font-size:19px;color:#ffd2e7;margin-bottom:14px}
+label{display:block;font-size:13px;color:#e8c5d8;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ffffff25;border-radius:11px;background:#170f22;color:white;outline:none;font:14px Arial}
+input[type=file]{font-size:12px}
+textarea{resize:vertical;min-height:75px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(110deg,#d94c91,#8e48bb);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.preview{position:relative;width:100%;aspect-ratio:9/16;max-height:540px;background:#080610;border-radius:18px;overflow:hidden;border:1px solid #ffffff30}
+canvas{width:100%;height:100%;display:block}
+.previewTag{position:absolute;top:12px;left:12px;background:#0008;padding:7px 12px;border-radius:20px;font:11px Arial}
+.gallery{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.thumb{width:76px;height:90px;position:relative;border-radius:9px;overflow:hidden;border:1px solid #ffffff35}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;right:2px;top:2px;padding:3px 7px;background:#b52d52}
+.hint{font:12px Arial;color:#bba9c1;line-height:1.6;margin-top:9px}
+.progress{height:7px;background:#ffffff19;border-radius:10px;overflow:hidden;margin-top:12px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#ff6eaa,#ffd49a)}
+#status{font:12px Arial;color:#f3c7df;margin-top:9px}
+.sceneGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sceneGrid label{margin:0;background:#ffffff09;border:1px solid #ffffff17;padding:10px;border-radius:10px;display:flex;gap:8px;align-items:center}
+.sceneGrid input{width:auto}
+footer{text-align:center;color:#b99aae;font-size:11px;padding:20px}
+@media(min-width:650px){.sceneGrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ETERNAL</div>
+<div class="sub">A LOVE STORY BEYOND TIME ✦</div>
+</header>
+<main>
+<section class="panel">
+<h2>♡ Create Your Love Story</h2>
+<div class="row">
+<div><label>First person's name</label><input id="name1" placeholder="First name"></div>
+<div><label>Second person's name</label><input id="name2" placeholder="Second name"></div>
+</div>
+<label>Your special dedication</label>
+<textarea id="dedication" placeholder="Write something beautiful..."></textarea>
+<div class="row">
+<div><label>Video duration</label><select id="duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></div>
+<div><label>Number of scenes</label><select id="sceneCount"><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>25</option><option selected>30</option></select></div>
+</div>
+<div class="row">
+<div><label>Video format</label><select id="format"><option value="portrait">Portrait 9:16</option><option value="landscape">Landscape 16:9</option></select></div>
+<div><label>Visual mood</label><select id="mood"><option value="dream">Dreamy romance</option><option value="galaxy">Cosmic love</option><option value="rose">Rose garden</option><option value="gold">Golden memories</option></select></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>♡ Upload First Person Photos</h2>
+<label>Select one or multiple photos</label>
+<input type="file" id="photos1" accept="image/*" multiple>
+<div id="gallery1" class="gallery"></div>
+<p class="hint">Multiple photos select kar sakte ho. Nayi photos add karne par purani photos delete nahi hongi.</p>
+</section>
+
+<section class="panel">
+<h2>♡ Upload Second Person Photos</h2>
+<label>Select one or multiple photos</label>
+<input type="file" id="photos2" accept="image/*" multiple>
+<div id="gallery2" class="gallery"></div>
+<p class="hint">Dono ki saath wali photo zaroori nahi. Dono ki alag photos se combined cinematic scenes banenge.</p>
+</section>
+
+<section class="panel">
+<h2>♫ Background Music</h2>
+<label>Upload your music (optional)</label>
+<input type="file" id="music" accept="audio/*">
+<p class="hint">Music upload na karne par video silent rahegi.</p>
+</section>
+
+<section class="panel">
+<h2>✧ Choose Your Scene Collection</h2>
+<div class="sceneGrid" id="sceneChecks"></div>
+<p class="hint">Selected scenes video mein use honge. Agar selected scenes ki sankhya kam hui, toh baaki scenes automatically add honge.</p>
+</section>
+
+<section class="panel">
+<h2>✦ Live Preview</h2>
+<div class="preview">
+<canvas id="canvas" width="540" height="960"></canvas>
+<div class="previewTag">ETERNAL ✦ CINEMATIC PREVIEW</div>
+</div>
+<div class="btnrow">
+<button id="previewBtn">▶ Play Preview</button>
+<button id="stopBtn">■ Stop</button>
+</div>
+<p class="hint">Preview screen par video ka visual style dekho. Final export selected duration aur scenes ke saath hoga.</p>
+</section>
+
+<section class="panel">
+<h2>🎬 Export Your Love Movie</h2>
+<button id="exportBtn" style="width:100%">♥ CREATE MP4 LOVE STORY</button>
+<div class="progress"><div id="bar"></div></div>
+<div id="status">Ready to create your movie.</div>
+<a id="download" style="display:none;color:#ffd1e8;display:block;margin-top:12px" download="ETERNAL-Love-Story.mp4"></a>
+<p class="hint">MP4 export ke liye internet aur browser memory zaroori hai. Mobile par 60-second export mein waqt lag sakta hai.</p>
+</section>
+</main>
+<footer>ETERNAL ✦ Every beautiful story deserves a universe.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
+let p1=[],p2=[],playing=false,previewTimer=null,loadedFF=null;
+
+const scenes=[
+["Galaxy Opening","✦"],["Two Souls","♡"],["Rose Garden","🌹"],
+["Butterfly Dreams","🦋"],["Golden Infinity","∞"],["Love Letter","✉"],
+["Moonlight","☾"],["Heartbeat","♥"],["Shooting Stars","✧"],
+["Sunset Memories","☀"],["Magic Portal","◉"],["Floating Hearts","♡"],
+["Crystal Love","◇"],["Dream Clouds","☁"],["Firefly Garden","✦"],
+["Ocean of Love","≈"],["Constellation","✧"],["Golden Rain","✦"],
+["Rose Petals","🌹"],["Eternal Promise","∞"],["Sparkle Universe","✧"],
+["Memory Frames","▣"],["Starlit Night","★"],["Enchanted Garden","❀"],
+["Two Portraits","♡"],["Dreamy Lights","✧"],["Love Universe","∞"],
+["Forever Story","♥"],["Magical Finale","✦"],["Our Dedication","♡"]
+];
+
+scenes.forEach((s,i)=>{
+let l=document.createElement("label");
+l.innerHTML=`<input type="checkbox" value="${i}" ${i<12?"checked":""}> <span>${String(i+1).padStart(2,"0")} · ${s[0]}</span>`;
+$("sceneChecks").appendChild(l);
+});
+
+function addPhotos(input,target,gallery){
+$(input).addEventListener("change",async e=>{
+for(const file of e.target.files){
+if(!file.type.startsWith("image/"))continue;
+let url=URL.createObjectURL(file);
+let img=new Image();
+img.src=url;
+try{await img.decode();target.push({img,url});}catch(err){URL.revokeObjectURL(url);}
+}
+e.target.value="";
+renderGallery(target,gallery);
+});
+}
+function renderGallery(arr,id){
+$(id).innerHTML="";
+arr.forEach((item,i)=>{
+let d=document.createElement("div");d.className="thumb";
+let im=document.createElement("img");im.src=item.url;
+let b=document.createElement("button");b.textContent="×";
+b.onclick=()=>{URL.revokeObjectURL(item.url);arr.splice(i,1);renderGallery(arr,id);};
+d.append(im,b);$(id).append(d);
+});
+}
+addPhotos("photos1",p1,"gallery1");
+addPhotos("photos2",p2,"gallery2");
+
+const W=540,H=960;
+function rand(n){return Math.random()*n}
+function drawImageCover(img,x,y,w,h,zoom=1,offset=0){
+if(!img)return;
+let scale=Math.max(w/img.width,h/img.height)*zoom;
+let sw=w/scale,sh=h/scale;
+let sx=(img.width-sw)/2+offset*img.width*.05;
+sx=Math.max(0,Math.min(img.width-sw,sx));
+ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ctx.drawImage(img,sx,(img.height-sh)/2,sw,sh,x,y,w,h);
+ctx.restore();
+}
+function background(t,index){
+let mood=$("mood").value;
+let colors=mood==="rose"?["#230b20","#782d4e","#160b22"]:mood==="gold"?["#130e20","#69452c","#160d22"]:mood==="galaxy"?["#070c28","#39216a","#160b2e"]:["#160c27","#522449","#100c24"];
+let g=ctx.createLinearGradient(0,0,W,H);
+g.addColorStop(0,colors[0]);g.addColorStop(.5,colors[1]);g.addColorStop(1,colors[2]);
+ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<100;i++){
+let x=(i*83+Math.sin(t*.5+i)*28)%W;
+let y=(i*137+t*(8+i%7))%H;
+ctx.globalAlpha=.3+.6*Math.abs(Math.sin(t+i));
+ctx.fillStyle=i%4===0?"#ffd5e8":"#fff";
+ctx.beginPath();ctx.arc(x,y,i%3===0?2:1,0,Math.PI*2);ctx.fill();
+}
+ctx.globalAlpha=1;
+}
+function glowText(text,y,size,color="#fff0f7"){
+ctx.save();ctx.textAlign="center";ctx.font=`italic ${size}px Georgia`;
+ctx.shadowColor="#ff6fae";ctx.shadowBlur=24;ctx.fillStyle=color;ctx.fillText(text,W/2,y);ctx.restore();
+}
+function drawHeart(x,y,size,alpha=1){
+ctx.save();ctx.translate(x,y);ctx.scale(size/30,size/30);
+ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(0,10);
+ctx.bezierCurveTo(-35,-12,-25,-35,0,-15);
+ctx.bezierCurveTo(25,-35,35,-12,0,10);
+ctx.fillStyle="#ff83bd";ctx.shadowColor="#ff4eaa";ctx.shadowBlur=20;ctx.fill();ctx.restore();
+}
+function portraitPair(a,b,t){
+let x1=35+Math.sin(t)*9,x2=285-Math.sin(t)*9;
+let y=260+Math.sin(t*.7)*12;
+ctx.save();
+ctx.shadowColor="#ff9bcf";ctx.shadowBlur=35;
+if(a)drawImageCover(a.img,x1,y,205,280,1.05+Math.sin(t)*.04,Math.sin(t));
+if(b)drawImageCover(b.img,x2,y,205,280,1.05+Math.cos(t)*.04,Math.cos(t));
+ctx.strokeStyle="#ffb9d8";ctx.lineWidth=3;
+ctx.strokeRect(x1,y,205,280);ctx.strokeRect(x2,y,205,280);
+ctx.restore();
+}
+function drawScene(index,t){
+background(t,index);
+let a=p1.length?p1[index%p1.length]:null;
+let b=p2.length?p2[index%p2.length]:null;
+let title1=$("name1").value.trim()||"Two Souls";
+let title2=$("name2").value.trim()||"One Story";
+let lines=[
+"Every love story begins with a little magic.",
+"Two souls. Two worlds. One beautiful connection.",
+"Some memories bloom forever.",
+"May your dreams always find each other.",
+"Connected beyond distance and time.",
+"Some words are written by the heart.",
+"Even the moon envies your beautiful story.",
+"Every heartbeat holds a special memory.",
+"Some stars shine brighter than others.",
+"Every sunset brings a beautiful tomorrow.",
+"Step into a universe of memories.",
+"Let love float beyond the stars.",
+"Some connections are pure magic.",
+"Dreams look beautiful when shared.",
+"Little lights make the darkest nights beautiful.",
+"Love flows like an endless ocean.",
+"Two stars in one constellation.",
+"Let every moment shine.",
+"May happiness bloom every day.",
+"An endless story, an infinite feeling.",
+"A universe full of beautiful moments.",
+"Every picture holds a thousand memories.",
+"Under the same beautiful sky.",
+"Where magic meets memories.",
+"Two portraits, one beautiful story.",
+"Let the light guide every memory.",
+"A little universe of happiness.",
+"Every chapter deserves a beautiful ending.",
+"Forever begins with a special moment.",
+"Your story is worth celebrating."
+];
+let line=lines[index%lines.length];
+let mode=index%6;
+if(mode===0){
+if(a)drawImageCover(a.img,30,210,480,440,1.08+Math.sin(t)*.06,Math.sin(t));
+else if(b)drawImageCover(b.img,30,210,480,440,1.08,Math.sin(t));
+glowText("✦ ETERNAL ✦",145,37);
+}else if(mode===1){
+portraitPair(a,b,t);
+glowText("TWO SOULS",210,30);
+}else if(mode===2){
+if(a)drawImageCover(a.img,35,280,470,360,1.1+Math.sin(t)*.04,Math.sin(t));
+else if(b)drawImageCover(b.img,35,280,470,360,1.1,0);
+for(let i=0;i<12;i++)drawHeart(45+(i*43)%470,250+Math.sin(t+i)*190,15+(i%3)*5,.7);
+glowText("BLOOMING MEMORIES",190,25);
+}else if(mode===3){
+portraitPair(a,b,t);
+for(let i=0;i<20;i++){
+let x=(i*71+t*20)%W,y=(i*89-t*26+H)%H;
+ctx.fillStyle="#ffe3a9";ctx.shadowColor="#ffd37a";ctx.shadowBlur=18;
+ctx.beginPath();ctx.arc(x,y,2+i%3,0,7);ctx.fill();
+}
+glowText("A MAGICAL CONNECTION",190,24);
+}else if(mode===4){
+if(a)drawImageCover(a.img,30,240,220,320,1.08,Math.sin(t));
+if(b)drawImageCover(b.img,290,240,220,320,1.08,Math.cos(t));
+ctx.save();ctx.translate(270,400);ctx.rotate(Math.sin(t)*.12);
+ctx.strokeStyle="#ffe0a0";ctx.lineWidth=5;ctx.shadowColor="#ffcc79";ctx.shadowBlur=30;
+ctx.beginPath();ctx.ellipse(-35,0,42,23,0,0,Math.PI*2);ctx.ellipse(35,0,42,23,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+glowText("INFINITE MEMORIES",640,25);
+}else{
+portraitPair(a,b,t);
+glowText("A LETTER FROM THE HEART",185,23);
+ctx.fillStyle="#fff0dc";ctx.globalAlpha=.9;
+ctx.fillRect(65,600,410,145);ctx.globalAlpha=1;
+ctx.fillStyle="#733c59";ctx.textAlign="center";ctx.font="italic 19px Georgia";
+ctx.fillText("With love, always...",270,660);
+ctx.font="15px Georgia";ctx.fillText(title1+"  ♡  "+title2,270,700);
+}
+for(let i=0;i<18;i++){
+let x=(i*113+t*(i%2?16:-12)+W*3)%W;
+let y=(i*97-t*(10+i%5)+H*4)%H;
+drawHeart(x,y,9+(i%4)*3,.45);
+}
+let fade=Math.min(1,t*1.5);
+ctx.globalAlpha=fade;
+glowText(line,790,22);
+glowText(title1+"  ♡  "+title2,850,21,"#ffe0a5");
+ctx.globalAlpha=1;
+ctx.fillStyle="#ffffff50";ctx.fillRect(70,885,400,1);
+glowText("✧ A STORY BEYOND TIME ✧",920,14,"#eec5dd");
+}
+function selectedScenes(){
+let selected=[...$("sceneChecks").querySelectorAll("input:checked")].map(x=>+x.value);
+if(!selected.length)selected=[...Array(30)].map((_,i)=>i);
+return selected;
+}
+let current=0;
+function previewFrame(){
+if(!playing)return;
+let duration=+$("duration").value;
+let list=selectedScenes();
+let elapsed=(Date.now()-previewTimer)/1000;
+let scene=Math.min(list.length-1,Math.floor(elapsed/duration*list.length));
+drawScene(list[scene],elapsed);
+if(elapsed>=duration){playing=false;return;}
+requestAnimationFrame(previewFrame);
+}
+$("previewBtn").onclick=()=>{
+if(!p1.length&&!p2.length){alert("Please upload at least one photo.");return;}
+playing=true;previewTimer=Date.now();previewFrame();
+};
+$("stopBtn").onclick=()=>{playing=false;};
+function updatePreview(){
+if(!playing)drawScene(selectedScenes()[0],0);
+}
+$("format").onchange=()=>{
+if($("format").value==="portrait"){canvas.width=540;canvas.height=960;}
+else{canvas.width=960;canvas.height=540;}
+updatePreview();
+};
+$("name1").oninput=updatePreview;$("name2").oninput=updatePreview;
+
+async function exportVideo(){
+if(!p1.length&&!p2.length){alert("Upload at least one photo first.");return;}
+if(!window.FFmpeg||!window.FFmpeg.createFFmpeg){alert("FFmpeg load nahi hua. Internet connection check karke page reload karo.");return;}
+let ffmpeg;
+const status=s=>$("status").textContent=s;
+const progress=n=>$("bar").style.width=Math.min(100,n)+"%";
+$("exportBtn").disabled=true;
+try{
+status("Loading video engine...");
+if(!loadedFF){
+loadedFF=window.FFmpeg.createFFmpeg({
+log:false,
+corePath:"https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js"
+});
+await loadedFF.load();
+}
+ffmpeg=loadedFF;
+let duration=+$("duration").value;
+let list=selectedScenes();
+let fps=8;
+let totalFrames=duration*fps;
+let W2=canvas.width,H2=canvas.height;
+let musicFile=$("music").files[0];
+status("Preparing cinematic scenes...");
+for(let i=0;i<totalFrames;i++){
+let sceneIndex=list[Math.min(list.length-1,Math.floor(i/totalFrames*list.length))];
+drawScene(sceneIndex,i/fps);
+let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.78));
+let data=new Uint8Array(await blob.arrayBuffer());
+ffmpeg.FS("writeFile",`frame${String(i).padStart(5,"0")}.jpg`,data);
+if(i%8===0){progress(i/totalFrames*60);status("Creating scenes "+i+"/"+totalFrames);}
+}
+let args=["-framerate",String(fps),"-i","frame%05d.jpg"];
+if(musicFile){
+let audio=new Uint8Array(await musicFile.arrayBuffer());
+ffmpeg.FS("writeFile","music.audio",audio);
+args.push("-stream_loop","-1","-i","music.audio");
+}
+args.push("-t",String(duration),"-vf","fps=24,format=yuv420p","-c:v","libx264","-preset","ultrafast","-crf","27");
+if(musicFile)args.push("-map","0:v:0","-map","1:a:0","-c:a","aac","-b:a","128k","-shortest");
+args.push("-movflags","+faststart","output.mp4");
+status("Rendering MP4... Please wait.");
+ffmpeg.setProgress(({ratio})=>progress(60+ratio*40));
+await ffmpeg.run(...args);
+let output=ffmpeg.FS("readFile","output.mp4");
+let url=URL.createObjectURL(new Blob([output.buffer],{type:"video/mp4"}));
+let link=$("download");
+link.href=url;link.style.display="block";link.textContent="⬇ Download Your ETERNAL Love Story";
+status("Your MP4 is ready! ♥");
+progress(100);
+}catch(e){
+console.error(e);
+status("Export failed. Reload page and try again with fewer scenes or shorter duration.");
+alert("MP4 export nahi ho paya. Mobile memory ya FFmpeg loading issue ho sakta hai. Internet check karke dobara try karo.");
+}finally{$("exportBtn").disabled=false;}
+}
+$("exportBtn").onclick=exportVideo;
+drawScene(0,0);
+</script>
+</body>
+</html>
